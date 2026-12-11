@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Create your account — LessonLoop{% endblock %}
+{% block content %}
+<section class="auth-wrap wrap"><div class="auth-aside"><div class="eyebrow">THERE’S A PLACE FOR YOU</div><h1>Start where<br><em>you are.</em></h1><p>Big progress starts with one good connection.</p><div class="auth-art">↗</div></div><div class="auth-card"><div class="eyebrow">MAKE IT YOURS</div><h2>Create account</h2><p class="muted">First, tell us how you’d like to join.</p><form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label>I’m here to<select name="role" id="role-select"><option value="student" {% if request.form.get('role') == 'student' %}selected{% endif %}>Find a teacher</option><option value="teacher" {% if request.form.get('role') == 'teacher' or request.args.get('role') == 'teacher' %}selected{% endif %}>Teach students</option></select></label><label>Your name<input name="name" autocomplete="name" required placeholder="First and last name" value="{{ request.form.get('name', '') }}"></label><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com" value="{{ request.form.get('email', '') }}"></label><label>Password <span class="label-hint">8 characters minimum</span><input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="Make it a good one"></label><div id="teacher-fields"><label>Your main subject<input name="subject" placeholder="e.g. Mathematics" value="{{ request.form.get('subject', '') }}"></label><label>A little about you<textarea name="bio" rows="3" placeholder="What do you love teaching?">{{ request.form.get('bio', '') }}</textarea></label><p class="approval-note">Teacher profiles are reviewed by our team before they go live.</p></div><button class="button button-dark button-full" type="submit">Create my account <span>↗</span></button></form><p class="auth-switch">Already part of LessonLoop? <a href="{{ url_for('login') }}">Sign in</a></p></div></section>
+<script>
+  const roleSelect = document.getElementById('role-select');
+  const teacherFields = document.getElementById('teacher-fields');
+  function toggleTeacherFields() {
+    teacherFields.hidden = roleSelect.value !== 'teacher';
+    teacherFields.querySelectorAll('input, textarea').forEach((field) => {
+      field.required = roleSelect.value === 'teacher' && field.name === 'subject';
+    });
+  }
+  roleSelect.addEventListener('change', toggleTeacherFields);
+  toggleTeacherFields();
+</script>
+{% endblock %}

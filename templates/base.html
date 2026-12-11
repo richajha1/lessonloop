@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f1">
+  <title>{% block title %}LessonLoop — learning, on your schedule{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="nav wrap">
+    <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">l</span> lessonloop<span class="brand-dot">.</span></a>
+    <div class="nav-links">
+      {% if current_user %}
+        <a href="{{ url_for('dashboard') }}">My dashboard</a>
+        <span class="nav-user">{{ current_user['name'] }}</span>
+        <form action="{{ url_for('logout') }}" method="post" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="nav-logout" type="submit">Sign out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login') }}">Sign in</a>
+        <a class="button button-dark button-small" href="{{ url_for('register') }}">Get started <span>↗</span></a>
+      {% endif %}
+    </div>
+  </nav>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="flash-stack wrap">
+        {% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}</div>{% endfor %}
+      </div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer wrap"><a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">l</span> lessonloop<span class="brand-dot">.</span></a><span>Make room for a little more learning.</span></footer>
+</body>
+</html>
